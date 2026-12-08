@@ -5,6 +5,14 @@ import joblib
 import pandas as pd
 from flask import Flask, jsonify, request
 
+import os
+
+from flask_jwt_extended import (
+    JWTManager,
+    create_access_token,
+    jwt_required
+)
+
 
 MODEL_PATH = Path(__file__).resolve().parent.parent / "models/predictive_maintenance.joblib"
 model = joblib.load(MODEL_PATH)
@@ -22,11 +30,37 @@ FEATURES = [
 app = Flask(__name__)
 
 
+app.config["JWT_SECRET_KEY"] = os.environ["JWT_SECRET_KEY"]
+
+jwt = JWTManager(app)
+
+
+@app.post("/login")
+def login():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid JSON"}), 400
+
+    username = data.get("username")
+    password = data.get("password")
+
+    if (
+        username != os.environ["API_USERNAME"] or
+        password != os.environ["API_PASSWORD"]
+    ):
+        return jsonify({"error": "Invalid credentials"}), 401
+
+    token = create_access_token(identity=username)
+
+    return jsonify({"access_token": token})
+
 @app.get("/health")
 def health():
     return jsonify({"status": "ok"})
 
 @app.post("/predict")
+@jwt_required()
 def predict():
     data = request.get_json(silent=True)
 
@@ -86,6 +120,7 @@ def predict_rows(rows):
     ]
 
 @app.post("/predict-batch")
+@jwt_required()
 def predict_batch():
     data = request.get_json(silent=True)
 
