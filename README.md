@@ -1,5 +1,11 @@
 # Predictive Maintenance
 
+**Individual Project**
+
+- **Course:** Python och maskininlärning
+- **Programme:** MU25 — Mjukvaruutvecklare inom mobilitetstjänster 2025
+- **Author:** Vitaliy Beletskiy
+
 ## Project Overview
 
 This project uses machine learning to detect machine failures based on operating parameters and tool wear.
